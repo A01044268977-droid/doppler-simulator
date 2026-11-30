@@ -2,15 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
 <title>원운동 도플러 파동 실험</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font-family:Arial,sans-serif;line-height:1.55}
-header{padding:22px 14px;text-align:center;background:#19365d}h1{font-size:clamp(22px,4vw,30px);margin:0}
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.55}
+header{padding:20px 14px;text-align:center;background:#19365d}h1{font-size:clamp(22px,4vw,30px);margin:0}
 main{width:94%;max-width:1000px;margin:18px auto 40px}.panel{background:#17263d;border:1px solid #334b6b;border-radius:15px;padding:14px}
 #scene{display:block;width:100%;height:auto;background:#081321;border-radius:10px}
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}
-.control{background:#203651;padding:12px;border-radius:10px}label{display:block;font-size:14px;margin-bottom:8px}input[type=range]{width:100%;accent-color:#60a5fa;min-height:28px}
+.control{background:#203651;padding:12px;border-radius:10px}label{display:block;font-size:14px;margin-bottom:8px}input[type=range]{width:100%;accent-color:#60a5fa;min-height:32px}
 .readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin:12px 0}.readout{background:#233956;border-radius:9px;padding:10px}.readout small{display:block;color:#bfd0e5}.readout strong{color:#9bcaff;font-size:19px}
 button,.back{display:inline-block;border:0;border-radius:9px;padding:12px 16px;margin:4px 5px 4px 0;background:#3478e5;color:#fff;font-size:15px;font-weight:bold;text-decoration:none;cursor:pointer}.secondary{background:#465a76}
 #status{color:#9fe5b5;min-height:24px;font-size:14px}.explain{padding:12px;background:#203651;border-left:4px solid #60a5fa;border-radius:8px;font-size:14px}.note{font-size:13px;color:#bdcce0}
@@ -26,90 +27,101 @@ button,.back{display:inline-block;border:0;border-radius:9px;padding:12px 16px;m
  <circle cx="350" cy="245" r="4" fill="#9bb1cc"/>
  <g id="waveLayer"></g>
  <line id="radiusLine" x1="350" y1="245" x2="350" y2="119" stroke="#fbbf24" stroke-width="2"/>
- <line id="velocityLine" x1="350" y1="119" x2="395" y2="119" stroke="#fda4af" stroke-width="3"/>
- <circle id="source" cx="350" cy="119" r="14" fill="#fb7185"/>
- <circle cx="755" cy="245" r="14" fill="#4ade80"/>
+ <line id="velocityLine" x1="350" y1="119" x2="395" y2="119" stroke="#fda4af" stroke-width="4" stroke-linecap="round"/>
+ <circle id="source" cx="350" cy="119" r="14" fill="#fb7185" stroke="#fff" stroke-width="2"/>
+ <circle cx="755" cy="245" r="14" fill="#4ade80" stroke="#fff" stroke-width="2"/>
  <g fill="white" font-size="17" font-family="Arial"><text id="sourceLabel" x="330" y="92">음원</text><text x="720" y="282">관찰자</text><text x="318" y="272" font-size="13" fill="#9bb1cc">중심</text></g>
 </svg>
 <div class="controls">
- <div class="control"><label for="speed">음원 속력: <b id="speedText">25</b> m/s</label><input id="speed" type="range" min="0" max="80" value="25" oninput="updateControls()"></div>
- <div class="control"><label for="radius">원 궤도 반지름: <b id="radiusText">3.0</b> m</label><input id="radius" type="range" min="1" max="4" step="0.1" value="3" oninput="updateControls()"></div>
- <div class="control"><label for="frequency">음원 주파수: <b id="frequencyText">500</b> Hz</label><input id="frequency" type="range" min="200" max="1200" step="10" value="500" oninput="updateControls()"></div>
+ <div class="control"><label for="speed">음원 속력: <b id="speedText">25</b> m/s</label><input id="speed" type="range" min="0" max="80" value="25" step="1"></div>
+ <div class="control"><label for="radius">원 궤도 반지름: <b id="radiusText">3.0</b> m</label><input id="radius" type="range" min="1" max="4" value="3" step="0.1"></div>
+ <div class="control"><label for="frequency">음원 주파수: <b id="frequencyText">500</b> Hz</label><input id="frequency" type="range" min="200" max="1200" value="500" step="10"></div>
 </div>
 <div class="readouts">
  <div class="readout"><small>현재 위치 각도</small><strong id="angle">0°</strong></div>
  <div class="readout"><small>관찰자 방향 속도 성분</small><strong id="radial">0.0 m/s</strong></div>
  <div class="readout"><small>관찰 주파수</small><strong id="observed">500 Hz</strong></div>
 </div>
-<p><button type="button" onclick="startSimulation()">▶ 시뮬레이션 시작</button><button type="button" class="secondary" onclick="pauseSimulation()">Ⅱ 일시정지</button><button type="button" class="secondary" onclick="resetSimulation()">↺ 처음으로</button></p>
-<div id="status">대기 중 — 시작 버튼을 누르세요.</div>
+<p><button id="startBtn" type="button">▶ 시뮬레이션 시작</button><button id="pauseBtn" type="button" class="secondary">Ⅱ 일시정지</button><button id="resetBtn" type="button" class="secondary">↺ 처음으로</button></p>
+<div id="status" role="status">준비 완료 — 슬라이더를 조절하거나 시작 버튼을 누르세요.</div>
 <div class="explain" id="explain">빨간 음원이 원형 궤도를 따라 움직입니다. 슬라이더를 움직이면 수치가 즉시 바뀝니다.</div>
 <p class="note">계산식: f′ = f × 340 / (340 − vᵣ). vᵣ은 음원의 속도 중 관찰자 방향 성분입니다. 음원 속력은 소리의 속도보다 작게 설정되어 있습니다.</p>
-<a class="back" href="home.html">← 메인 화면으로</a>
+<a class="back" href="home.html?v=4">← 메인 화면으로</a>
 </section></main>
 <script>
-var simTimer=null,simTime=0,ringData=[],lastRing=0;
-var NS="http://www.w3.org/2000/svg";
-function byId(id){return document.getElementById(id);}
-function num(id){return Number(byId(id).value);}
-function calcState(t){
- var speed=num("speed"),radius=num("radius"),freq=num("frequency");
- var a=t*(speed/radius)-Math.PI/2,px=350+radius*42*Math.cos(a),py=245+radius*42*Math.sin(a);
- var vx=-speed*Math.sin(a),vy=speed*Math.cos(a),dx=755-px,dy=245-py;
- var dist=Math.sqrt(dx*dx+dy*dy)||1,vr=(vx*dx+vy*dy)/dist;
- return {a:a,x:px,y:py,vx:vx,vy:vy,vr:vr,freq:freq*340/(340-vr),radius:radius*42};
+(function(){
+"use strict";
+var timer=null,time=0,lastWave=0,waves=[];
+var centerX=350,centerY=245,observerX=755,observerY=245;
+function el(id){return document.getElementById(id);}
+function value(id){return Number(el(id).value);}
+function text(id,v){el(id).textContent=v;}
+function stateAt(t){
+ var speed=value("speed"),r=value("radius"),f=value("frequency");
+ var angle=(speed/r)*t-Math.PI/2;
+ var x=centerX+r*42*Math.cos(angle),y=centerY+r*42*Math.sin(angle);
+ var vx=-speed*Math.sin(angle),vy=speed*Math.cos(angle);
+ var dx=observerX-x,dy=observerY-y,dist=Math.sqrt(dx*dx+dy*dy)||1;
+ var radial=(vx*dx+vy*dy)/dist;
+ return {angle:angle,x:x,y:y,vx:vx,vy:vy,radial:radial,frequency:f*340/(340-radial)};
 }
-function setText(id,value){byId(id).textContent=value;}
-function updateControls(){
- setText("speedText",num("speed"));setText("radiusText",num("radius").toFixed(1));setText("frequencyText",num("frequency"));
- renderScene();
+function draw(){
+ var s=stateAt(time);
+ el("source").setAttribute("cx",s.x);el("source").setAttribute("cy",s.y);
+ el("sourceLabel").setAttribute("x",s.x-20);el("sourceLabel").setAttribute("y",s.y-22);
+ el("radiusLine").setAttribute("x2",s.x);el("radiusLine").setAttribute("y2",s.y);
+ var speed=Math.sqrt(s.vx*s.vx+s.vy*s.vy)||1;
+ el("velocityLine").setAttribute("x1",s.x);el("velocityLine").setAttribute("y1",s.y);
+ el("velocityLine").setAttribute("x2",s.x+s.vx/speed*45);el("velocityLine").setAttribute("y2",s.y+s.vy/speed*45);
+ text("speedText",value("speed"));text("radiusText",value("radius").toFixed(1));text("frequencyText",value("frequency"));
+ text("angle",(((s.angle*180/Math.PI)%360+360)%360).toFixed(1)+"°");
+ text("radial",s.radial.toFixed(2)+" m/s");text("observed",s.frequency.toFixed(1)+" Hz");
+ if(s.radial>0.1)text("explain","음원이 관찰자 쪽으로 다가가는 속도 성분을 가집니다. 관찰 주파수가 높아집니다.");
+ else if(s.radial<-.1)text("explain","음원이 관찰자에게서 멀어지는 속도 성분을 가집니다. 관찰 주파수가 낮아집니다.");
+ else text("explain","음원의 순간 속도는 관찰자 방향과 거의 수직입니다. 주파수 변화가 작습니다.");
 }
-function renderScene(){
- var s=calcState(simTime);
- byId("source").setAttribute("cx",s.x);byId("source").setAttribute("cy",s.y);
- byId("sourceLabel").setAttribute("x",s.x-20);byId("sourceLabel").setAttribute("y",s.y-23);
- byId("radiusLine").setAttribute("x2",s.x);byId("radiusLine").setAttribute("y2",s.y);
- var mag=Math.sqrt(s.vx*s.vx+s.vy*s.vy)||1;
- byId("velocityLine").setAttribute("x1",s.x);byId("velocityLine").setAttribute("y1",s.y);
- byId("velocityLine").setAttribute("x2",s.x+s.vx/mag*45);byId("velocityLine").setAttribute("y2",s.y+s.vy/mag*45);
- setText("angle",(((s.a*180/Math.PI)%360+360)%360).toFixed(1)+"°");
- setText("radial",s.vr.toFixed(2)+" m/s");setText("observed",s.freq.toFixed(1)+" Hz");
- if(s.vr>0.1)setText("explain","음원이 관찰자 쪽으로 다가가는 속도 성분을 가집니다. 관찰 주파수가 높아집니다.");
- else if(s.vr<-.1)setText("explain","음원이 관찰자에게서 멀어지는 속도 성분을 가집니다. 관찰 주파수가 낮아집니다.");
- else setText("explain","음원의 순간 속도는 관찰자 방향과 거의 수직입니다. 주파수 변화가 작습니다.");
+function emitWave(s){
+ var c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+ c.setAttribute("cx",s.x);c.setAttribute("cy",s.y);c.setAttribute("r","2");
+ c.setAttribute("fill","none");c.setAttribute("stroke","#60a5fa");c.setAttribute("stroke-width","2");
+ el("waveLayer").appendChild(c);waves.push({node:c,age:0});
 }
-function addWave(s){
- var circle=document.createElementNS(NS,"circle");
- circle.setAttribute("cx",s.x);circle.setAttribute("cy",s.y);circle.setAttribute("r","2");
- circle.setAttribute("fill","none");circle.setAttribute("stroke","#60a5fa");circle.setAttribute("stroke-width","2");
- byId("waveLayer").appendChild(circle);ringData.push({node:circle,age:0});
-}
-function animateStep(){
- simTime+=0.035;
- var s=calcState(simTime);
- if(simTime-lastRing>0.18){addWave(s);lastRing=simTime;}
- for(var i=ringData.length-1;i>=0;i--){
-  var r=ringData[i];r.age+=0.035;
-  var radius=r.age*125;
-  r.node.setAttribute("r",radius);r.node.setAttribute("opacity",Math.max(0.08,1-radius/850));
-  if(radius>850){r.node.parentNode.removeChild(r.node);ringData.splice(i,1);}
+function step(){
+ time+=0.03;
+ var s=stateAt(time);
+ if(time-lastWave>=0.22){emitWave(s);lastWave=time;}
+ for(var i=waves.length-1;i>=0;i--){
+  var w=waves[i];w.age+=0.03;
+  var radius=w.age*115;
+  w.node.setAttribute("r",radius);
+  w.node.setAttribute("opacity",Math.max(0,1-radius/850));
+  if(radius>=850){if(w.node.parentNode)w.node.parentNode.removeChild(w.node);waves.splice(i,1);}
  }
- renderScene();
+ draw();
 }
-function startSimulation(){
- if(simTimer!==null)return;
- setText("status","실행 중 — 음원이 원형 궤도를 따라 움직입니다.");
- simTimer=window.setInterval(animateStep,35);
+function start(){
+ if(timer!==null)return;
+ text("status","실행 중 — 음원이 원형 궤도를 돌며 파동을 방출합니다.");
+ timer=window.setInterval(step,30);
 }
-function pauseSimulation(){
- if(simTimer!==null){window.clearInterval(simTimer);simTimer=null;}
- setText("status","일시정지됨 — 다시 시작할 수 있습니다.");
+function pause(){
+ if(timer!==null){window.clearInterval(timer);timer=null;}
+ text("status","일시정지됨 — 다시 시작할 수 있습니다.");
 }
-function resetSimulation(){
- pauseSimulation();simTime=0;lastRing=0;ringData=[];
- byId("waveLayer").innerHTML="";renderScene();
- setText("status","처음 상태로 초기화되었습니다.");
+function reset(){
+ pause();time=0;lastWave=0;waves=[];
+ el("waveLayer").innerHTML="";
+ draw();text("status","초기화 완료 — 처음 위치로 돌아왔습니다.");
 }
-window.addEventListener("load",function(){updateControls();});
+function init(){
+ ["speed","radius","frequency"].forEach(function(id){el(id).addEventListener("input",draw);});
+ el("startBtn").addEventListener("click",start);
+ el("pauseBtn").addEventListener("click",pause);
+ el("resetBtn").addEventListener("click",reset);
+ draw();
+}
+init();
+})();
 </script>
-</body></html>
+</body>
+</html>
