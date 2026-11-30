@@ -38,4 +38,41 @@ footer{text-align:center;color:#91a4bd;font-size:12px;padding:0 16px 25px}
 <section class="tile"><div><div class="symbol">🎙️</div><h2>② 마이크 실험실</h2><p>마이크로 목소리의 기본 주파수를 측정하고 그래프로 나타냅니다.</p></div><a class="button" href="mic.html">마이크 실험 열기 →</a></section>
 <section class="tile"><div><div class="symbol">🔊</div><h2>③ 소리 실험실</h2><p>원래 주파수와 도플러 효과가 적용된 주파수를 소리로 비교합니다.</p></div><a class="button" href="sound.html">소리 실험 열기 →</a></section>
 <section class="tile"><div><div class="symbol">🧮</div><h2>④ 계산 실험실</h2><p>음원과 관찰자의 속도를 조절해 관찰 주파수를 계산합니다.</p></div><a class="button" href="calc.html">계산 실험 열기 →</a></section>
-</div></main><footer>도플러 효과 학습용 웹 실험실</footer></body></html>
+</div></main><footer>도플러 효과 학습용 웹 실험실</footer>
+<script>
+(function(){
+ const enter=document.getElementById('enter');
+ const splash=document.getElementById('splash');
+ const loading=document.getElementById('loadingScene');
+ const bar=document.getElementById('runnerBar');
+ const runner=document.getElementById('runner');
+ const label=document.getElementById('loadingLabel');
+ if(!enter||!splash||!loading||!bar||!runner||!label)return;
+ let timer=null;
+ enter.addEventListener('click',function(){
+   if(timer!==null)return;
+   enter.disabled=true;
+   enter.textContent='실험실 준비 중...';
+   enter.style.display='none';
+   loading.classList.add('active');
+   splash.classList.add('loading');
+   let progress=0;
+   timer=window.setInterval(function(){
+     progress=Math.min(100,progress+2);
+     bar.style.width=progress+'%';
+     runner.style.left=progress+'%';
+     label.textContent=progress<100?'캐릭터가 실험실로 이동 중... '+progress+'%':'로딩 완료! 실험실 입장';
+     if(progress>=100){
+       window.clearInterval(timer);
+       timer=null;
+       window.setTimeout(function(){
+         splash.classList.add('hide');
+         document.body.style.overflow='auto';
+       },350);
+     }
+   },45);
+ },{once:true});
+})();
+</script>
+
+</body></html>
