@@ -1,45 +1,112 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>원운동 도플러 파동 시뮬레이션</title>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원운동 도플러 파동 시뮬레이션</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.6}header{padding:24px 16px;text-align:center;background:linear-gradient(135deg,#142c50,#243b68)}h1{margin:0;font-size:clamp(23px,4vw,30px)}main{width:min(1000px,94%);margin:22px auto 45px}.panel{background:#17263d;border:1px solid #334b6b;border-radius:15px;padding:16px}canvas{display:block;width:100%;height:auto;background:#081321;border-radius:10px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:15px 0}.control{background:#203651;padding:12px;border-radius:10px}label{display:block;font-size:14px;margin-bottom:5px}input{width:100%;accent-color:#60a5fa}button,.back{display:inline-block;border:0;border-radius:9px;padding:12px 16px;margin:5px 5px 5px 0;background:#3478e5;color:white;font-weight:bold;text-decoration:none;font-size:15px}.secondary{background:#465a76}.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}.readout div{background:#233956;padding:10px;border-radius:9px}.readout small{display:block;color:#bfd0e5}.readout strong{font-size:19px;color:#9bcaff}.note{font-size:14px;color:#bdcce0}.explain{padding:12px;background:#203651;border-left:4px solid #60a5fa;border-radius:8px;font-size:14px}.back{margin-top:12px}
-</style></head><body>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.6}
+header{padding:24px 16px;text-align:center;background:linear-gradient(135deg,#142c50,#243b68)}
+h1{margin:0;font-size:clamp(22px,4vw,30px)}main{width:min(1000px,94%);margin:22px auto 45px}
+.panel{background:#17263d;border:1px solid #334b6b;border-radius:15px;padding:16px}
+canvas{display:block;width:100%;height:auto;background:#081321;border-radius:10px;touch-action:pan-y}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:15px 0}
+.control{background:#203651;padding:12px;border-radius:10px}
+label{display:block;font-size:14px;margin-bottom:5px}input{width:100%;accent-color:#60a5fa}
+button,.back{display:inline-block;border:0;border-radius:9px;padding:12px 16px;margin:5px 5px 5px 0;background:#3478e5;color:white;font-weight:bold;text-decoration:none;font-size:15px;cursor:pointer}
+.secondary{background:#465a76}.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}
+.readout div{background:#233956;padding:10px;border-radius:9px}.readout small{display:block;color:#bfd0e5}.readout strong{font-size:19px;color:#9bcaff}
+.note{font-size:14px;color:#bdcce0}.explain{padding:12px;background:#203651;border-left:4px solid #60a5fa;border-radius:8px;font-size:14px}
+.status{font-size:13px;color:#9fe5b5;min-height:22px}
+</style>
+</head>
+<body>
 <header><h1>① 원운동 도플러 효과 시뮬레이션</h1><p>음원이 원형 궤도를 돌 때 파동과 관찰 주파수의 변화를 확인하세요.</p></header>
 <main><section class="panel">
 <canvas id="scene" width="900" height="500" aria-label="원운동 음원과 관찰자, 방출된 파동을 보여주는 시뮬레이션"></canvas>
 <div class="controls">
 <div class="control"><label for="speed">음원 속력: <b id="speedText">25</b> m/s</label><input id="speed" type="range" min="0" max="80" value="25"></div>
-<div class="control"><label for="radius">원 궤도 반지름: <b id="radiusText">3</b> m</label><input id="radius" type="range" min="1" max="4" step=".1" value="3"></div>
+<div class="control"><label for="radius">원 궤도 반지름: <b id="radiusText">3.0</b> m</label><input id="radius" type="range" min="1" max="4" step="0.1" value="3"></div>
 <div class="control"><label for="frequency">음원 주파수: <b id="frequencyText">500</b> Hz</label><input id="frequency" type="range" min="200" max="1200" step="10" value="500"></div>
 </div>
-<div class="readout"><div><small>현재 위치 각도</small><strong id="angle">0°</strong></div><div><small>관찰자 방향 속도 성분</small><strong id="radial">0.0 m/s</strong></div><div><small>관찰되는 주파수</small><strong id="observed">500 Hz</strong></div></div>
-<p><button id="start">▶ 시뮬레이션 시작</button><button id="pause" class="secondary">Ⅱ 일시정지</button><button id="reset" class="secondary">↺ 처음으로</button></p>
-<div class="explain" id="explain">빨간 음원이 원형 궤도를 따라 움직입니다. 초록색 관찰자를 향해 움직이는 속도 성분이 커질수록 관찰 주파수가 높아집니다.</div>
-<p class="note">계산식: f′ = f × c / (c − vᵣ), 여기서 c = 340 m/s이고 vᵣ은 음원의 속도 중 관찰자 방향 성분입니다. 이 화면의 파동 전파 애니메이션은 움직임을 보기 쉽도록 시각적으로 느리게 표현했으며, 주파수 계산은 위 식을 사용합니다.</p>
+<div class="readout">
+<div><small>현재 위치 각도</small><strong id="angle">0°</strong></div>
+<div><small>관찰자 방향 속도 성분</small><strong id="radial">0.0 m/s</strong></div>
+<div><small>관찰되는 주파수</small><strong id="observed">500 Hz</strong></div>
+</div>
+<p><button type="button" id="start">▶ 시뮬레이션 시작</button><button type="button" id="pause" class="secondary">Ⅱ 일시정지</button><button type="button" id="reset" class="secondary">↺ 처음으로</button></p>
+<div class="status" id="status" aria-live="polite">대기 중 — 시작 버튼을 누르세요.</div>
+<div class="explain" id="explain">빨간 음원이 원형 궤도를 따라 움직입니다. 음원이 관찰자 쪽으로 움직일 때 관찰 주파수가 높아집니다.</div>
+<p class="note">계산식: f′ = f × c / (c − vᵣ), c = 340 m/s. vᵣ은 음원의 속도 중 관찰자 방향 성분입니다. 파동은 움직임을 보기 쉽도록 시각적으로 표현하며, 주파수는 도플러 식으로 계산합니다.</p>
 <a class="back" href="home.html">← 메인 화면으로</a>
 </section></main>
 <script>
-const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
-const cx=355,cy=245,observer={x:755,y:245},scale=42,c=340,visualWaveSpeed=105;
-let running=false,raf=0,time=0,last=0,lastEmission=-1,rings=[];
-function settings(){return{speed:+$('speed').value,radius:+$('radius').value,f:+$('frequency').value}}
-function state(t){const q=settings(),R=q.radius*scale,omega=q.radius===0?0:q.speed/q.radius,a=t*omega-Math.PI/2;const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const vx=-q.speed*Math.sin(a),vy=q.speed*Math.cos(a);const dx=(observer.x-x)/scale,dy=(observer.y-y)/scale,d=Math.hypot(dx,dy)||1;const vr=(vx*dx+vy*dy)/d;return{x,y,vx,vy,a,vr,fobs:q.f*c/(c-vr),R}}
-function draw(){
-ctx.clearRect(0,0,900,500);ctx.fillStyle='#081321';ctx.fillRect(0,0,900,500);
-ctx.strokeStyle='#1e334d';ctx.lineWidth=1;for(let x=20;x<900;x+=45){ctx.beginPath();ctx.moveTo(x,15);ctx.lineTo(x,485);ctx.stroke()}for(let y=20;y<500;y+=45){ctx.beginPath();ctx.moveTo(15,y);ctx.lineTo(885,y);ctx.stroke()}
-const q=settings(),s=state(time);
-ctx.strokeStyle='#8ba1bd';ctx.lineWidth=2;ctx.setLineDash([8,7]);ctx.beginPath();ctx.arc(cx,cy,s.R,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-ctx.fillStyle='#9bb1cc';ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fill();ctx.fillText('궤도 중심',cx-26,cy+22);
-rings.forEach(r=>{const rr=(time-r.t)*visualWaveSpeed;if(rr>0&&rr<850){ctx.beginPath();ctx.strokeStyle='rgba(96,165,250,'+Math.max(.12,1-rr/850)+')';ctx.lineWidth=2;ctx.arc(r.x,r.y,rr,0,Math.PI*2);ctx.stroke()}});
-ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(s.x,s.y);ctx.stroke();
-const mag=Math.hypot(s.vx,s.vy);if(mag>0){ctx.strokeStyle='#fda4af';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+s.vx/mag*45,s.y+s.vy/mag*45);ctx.stroke()}
-ctx.fillStyle='#fb7185';ctx.beginPath();ctx.arc(s.x,s.y,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4ade80';ctx.beginPath();ctx.arc(observer.x,observer.y,14,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='white';ctx.font='17px Arial';ctx.fillText('음원',s.x-17,s.y-23);ctx.fillText('관찰자',observer.x-34,observer.y+34);
-$('speedText').textContent=q.speed;$('radiusText').textContent=q.radius.toFixed(1);$('frequencyText').textContent=q.f;$('angle').textContent=((s.a*180/Math.PI%360+360)%360).toFixed(1)+'°';$('radial').textContent=s.vr.toFixed(2)+' m/s';$('observed').textContent=s.fobs.toFixed(1)+' Hz';
-$('explain').textContent=s.vr>0.1?'음원이 관찰자 쪽으로 다가가는 속도 성분을 가집니다. 파면이 관찰자 쪽에서 상대적으로 촘촘해지고 주파수가 높아집니다.':s.vr<-.1?'음원이 관찰자에게서 멀어지는 속도 성분을 가집니다. 파면 간격이 넓어지고 주파수가 낮아집니다.':'음원의 속도가 관찰자 방향과 거의 수직입니다. 이 순간에는 관찰자 방향 속도 성분과 도플러 주파수 변화가 작습니다.'}
+(function(){
+"use strict";
+const el=id=>document.getElementById(id);
+const canvas=el("scene");
+const ctx=canvas && canvas.getContext ? canvas.getContext("2d") : null;
+if(!canvas || !ctx){el("status").textContent="오류: 시뮬레이션 화면을 불러오지 못했습니다.";return;}
+const W=900,H=500,c=340,cx=350,cy=245,observer={x:755,y:245},scale=42;
+let running=false,rafId=0,lastTime=0,simTime=0,lastEmit=-1,rings=[];
+const controls=["speed","radius","frequency"];
+function values(){return{speed:Number(el("speed").value),radius:Number(el("radius").value),frequency:Number(el("frequency").value)};}
+function getState(t){
+ const q=values(),R=q.radius*scale;
+ const omega=q.radius>0?q.speed/q.radius:0;
+ const a=t*omega-Math.PI/2;
+ const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+ const vx=-q.speed*Math.sin(a),vy=q.speed*Math.cos(a);
+ const dx=observer.x-x,dy=observer.y-y,dist=Math.hypot(dx,dy)||1;
+ const vr=(vx*dx+vy*dy)/dist;
+ return{x,y,vx,vy,a,vr,fobs:q.frequency*c/(c-vr),R};
 }
-function frame(now){if(!running)return;if(!last)last=now;time+=(now-last)/1000;last=now;const q=settings(),interval=1/Math.max(1,Math.min(12,q.f/80));if(time-lastEmission>=interval){const s=state(time);rings.push({x:s.x,y:s.y,t:time});lastEmission=time}rings=rings.filter(r=>time-r.t<8);draw();raf=requestAnimationFrame(frame)}
-$('start').onclick=()=>{if(!running){running=true;last=0;raf=requestAnimationFrame(frame)}};
-$('pause').onclick=()=>{running=false;if(raf)cancelAnimationFrame(raf);raf=0;last=0};
-$('reset').onclick=()=>{running=false;if(raf)cancelAnimationFrame(raf);raf=0;time=0;last=0;lastEmission=-1;rings=[];draw()};
-['speed','radius','frequency'].forEach(id=>$(id).addEventListener('input',draw));draw();
-</script></body></html>
+function draw(){
+ ctx.clearRect(0,0,W,H);ctx.fillStyle="#081321";ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle="#1e334d";ctx.lineWidth=1;
+ for(let x=20;x<W;x+=45){ctx.beginPath();ctx.moveTo(x,10);ctx.lineTo(x,H-10);ctx.stroke();}
+ for(let y=20;y<H;y+=45){ctx.beginPath();ctx.moveTo(10,y);ctx.lineTo(W-10,y);ctx.stroke();}
+ const q=values(),s=getState(simTime);
+ ctx.strokeStyle="#8ba1bd";ctx.lineWidth=2;ctx.setLineDash([8,7]);ctx.beginPath();ctx.arc(cx,cy,s.R,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle="#9bb1cc";ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fill();
+ rings.forEach(r=>{const rr=(simTime-r.t)*125;if(rr>0&&rr<900){ctx.beginPath();ctx.strokeStyle="rgba(96,165,250,"+Math.max(.12,1-rr/900)+")";ctx.lineWidth=2;ctx.arc(r.x,r.y,rr,0,Math.PI*2);ctx.stroke();}});
+ ctx.strokeStyle="#fbbf24";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(s.x,s.y);ctx.stroke();
+ const mag=Math.hypot(s.vx,s.vy);
+ if(mag>0.01){ctx.strokeStyle="#fda4af";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+s.vx/mag*45,s.y+s.vy/mag*45);ctx.stroke();}
+ ctx.fillStyle="#fb7185";ctx.beginPath();ctx.arc(s.x,s.y,14,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#4ade80";ctx.beginPath();ctx.arc(observer.x,observer.y,14,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="white";ctx.font="17px Arial";ctx.fillText("음원",s.x-17,s.y-23);ctx.fillText("관찰자",observer.x-34,observer.y+34);
+ el("speedText").textContent=q.speed;el("radiusText").textContent=q.radius.toFixed(1);el("frequencyText").textContent=q.frequency;
+ el("angle").textContent=((s.a*180/Math.PI%360+360)%360).toFixed(1)+"°";
+ el("radial").textContent=s.vr.toFixed(2)+" m/s";el("observed").textContent=s.fobs.toFixed(1)+" Hz";
+ el("explain").textContent=s.vr>0.1?"음원이 관찰자 쪽으로 다가가는 속도 성분을 가집니다. 관찰 주파수가 높아집니다.":s.vr<-.1?"음원이 관찰자에게서 멀어지는 속도 성분을 가집니다. 관찰 주파수가 낮아집니다.":"음원의 순간 속도는 관찰자 방향과 거의 수직입니다. 주파수 변화가 작습니다.";
+}
+function animate(now){
+ if(!running)return;
+ if(!lastTime)lastTime=now;
+ const dt=Math.min((now-lastTime)/1000,0.05);lastTime=now;simTime+=dt;
+ const q=values(),emitEvery=1/Math.max(2,Math.min(15,q.frequency/60));
+ if(lastEmit<0||simTime-lastEmit>=emitEvery){const s=getState(simTime);rings.push({x:s.x,y:s.y,t:simTime});lastEmit=simTime;}
+ rings=rings.filter(r=>simTime-r.t<7);
+ draw();rafId=requestAnimationFrame(animate);
+}
+function start(){
+ if(running)return;
+ running=true;lastTime=0;el("status").textContent="실행 중 — 음원이 원형 궤도를 따라 움직입니다.";
+ rafId=requestAnimationFrame(animate);
+}
+function pause(){
+ running=false;if(rafId)cancelAnimationFrame(rafId);rafId=0;lastTime=0;
+ el("status").textContent="일시정지됨 — 다시 시작할 수 있습니다.";draw();
+}
+function reset(){
+ pause();simTime=0;lastEmit=-1;rings=[];el("status").textContent="처음 상태로 초기화되었습니다.";draw();
+}
+el("start").addEventListener("click",start);
+el("pause").addEventListener("click",pause);
+el("reset").addEventListener("click",reset);
+controls.forEach(id=>el(id).addEventListener("input",draw));
+draw();
+})();
+</script>
+</body></html>
