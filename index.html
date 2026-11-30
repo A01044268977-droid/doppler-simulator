@@ -3,198 +3,366 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
 <title>도플러 효과 실험실</title>
 <style>
+:root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#edf4ff;font-family:Arial,sans-serif;line-height:1.6}
-header{text-align:center;padding:32px 16px;background:linear-gradient(135deg,#142c50,#243b68)}
-header h1{margin:0 0 8px;font-size:28px}
-header p{margin:0;color:#c6d7f1}
-main{max-width:980px;width:94%;margin:22px auto}
-.panel{background:#17263d;border:1px solid #334b6b;border-radius:16px;padding:18px;margin:18px 0}
-h2{font-size:20px;margin:0 0 12px}
-.note{color:#bdcce0;font-size:14px}
-button{border:0;border-radius:9px;padding:11px 16px;background:#3478e5;color:white;font-weight:bold;margin:4px;cursor:pointer}
+body{margin:0;background:#0b1220;color:#edf4ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.65}
+header{padding:38px 16px 30px;text-align:center;background:linear-gradient(135deg,#142c50,#243b68)}
+header h1{font-size:clamp(25px,5vw,36px);margin:0 0 8px}
+header p{margin:0;color:#d0def1}
+main{width:min(960px,94%);margin:22px auto 50px}
+.panel{background:#17263d;border:1px solid #334b6b;border-radius:16px;padding:clamp(14px,3vw,22px);margin:18px 0;box-shadow:0 8px 24px #0002}
+h2{font-size:21px;margin:0 0 12px}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:9px 0}
+.note{font-size:14px;color:#bdcce0}
+.small{font-size:12px;color:#aebed3}
+button{border:0;border-radius:10px;padding:12px 16px;margin:4px 3px 4px 0;background:#3478e5;color:#fff;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
 button.secondary{background:#465a76}
 button:disabled{opacity:.45;cursor:not-allowed}
-video{width:100%;max-height:420px;border-radius:12px;background:#050a12}
-canvas{display:block;width:100%;background:#081321;border-radius:10px}
-.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-label{display:block;margin:8px 0}
+button:focus-visible,input:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#050a12}
+canvas{display:block;width:100%;height:auto;background:#081321;border-radius:10px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+label{display:block;margin:8px 0;font-size:14px}
 input[type=range]{width:100%;accent-color:#60a5fa}
-.value{color:#8fc2ff;font-weight:bold}
-.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
-.result{background:#233956;padding:13px;border-radius:10px}
-.result small{color:#c1d2e8}
-.result strong{display:block;color:#9bcaff;font-size:22px;margin-top:5px}
-.status{color:#9fe5b5;min-height:24px}
+.value{color:#8fc2ff;font-weight:700}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.result{background:#233956;padding:12px;border-radius:10px;min-width:0}
+.result small{display:block;color:#c1d2e8;font-size:12px}
+.result strong{display:block;color:#9bcaff;font-size:22px;margin-top:4px;overflow-wrap:anywhere}
+.status{color:#9fe5b5;min-height:26px;font-size:14px}
+.notice{padding:12px;border-left:4px solid #60a5fa;background:#203651;border-radius:8px;font-size:14px;color:#d7e7fb}
+.formula{font-size:clamp(18px,4vw,24px);text-align:center;color:#9bcaff;padding:12px}
 hr{border:0;border-top:1px solid #3a506e;margin:18px 0}
+footer{text-align:center;color:#91a4bd;font-size:12px;padding:8px 16px 28px}
+a{color:#9bcaff}
+@media(max-width:520px){header{padding:28px 14px}.panel{border-radius:12px}button{font-size:14px;padding:11px 13px}.result strong{font-size:19px}}
 </style>
 </head>
 <body>
 <header>
 <h1>도플러 효과 실험실</h1>
-<p>영상으로 원리를 이해하고, 마이크로 소리를 분석해 보세요.</p>
+<p>파동의 움직임을 관찰하고, 마이크와 소리 실험으로 주파수 변화를 확인해 보세요.</p>
 </header>
 <main>
-<section class="panel">
-<h2>시작하기 · 도플러 효과 소개 영상</h2>
-<iframe width="100%" height="315" src="https://www.youtube-nocookie.com/embed/KO72hEn_OU0" title="도플러 효과와 적용 방법" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="border-radius:12px;background:#050a12"></iframe>
-<p class="note">영상이 재생되지 않으면 <a href="https://www.youtube.com/watch?v=KO72hEn_OU0" target="_blank" rel="noopener" style="color:#9bcaff">유튜브에서 영상 열기</a>를 눌러 주세요.</p>
-</section>
-
-<section class="panel">
-<h2>① 파동 시뮬레이션</h2>
-<canvas id="waveCanvas" width="900" height="300"></canvas>
-<div>
-<button id="startWave">시작</button><button id="pauseWave" class="secondary">일시정지</button><button id="resetWave" class="secondary">초기화</button>
+<section class="panel" id="intro">
+<h2>시작하기 · 도플러 효과란?</h2>
+<div class="notice">음원과 관찰자 사이에 상대적인 운동이 있을 때 관찰되는 주파수가 달라지는 현상입니다. 가까워질 때는 높게, 멀어질 때는 낮게 들립니다.</div>
+<div style="margin-top:14px">
+<iframe src="https://www.youtube-nocookie.com/embed/KO72hEn_OU0" title="도플러 효과 설명 영상" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
-<p class="note">음원이 관찰자에게 다가오면 앞쪽 파동 간격이 좁아지고, 멀어지면 넓어집니다.</p>
+<p class="note">영상이 재생되지 않으면 <a href="https://www.youtube.com/watch?v=KO72hEn_OU0" target="_blank" rel="noopener">유튜브에서 영상 보기</a>를 눌러 주세요.</p>
+<button id="goExperiment">실험 시작하기 ↓</button>
 </section>
 
-<section class="panel">
+<section class="panel" id="waveSection">
+<h2>① 파동 시뮬레이션</h2>
+<canvas id="waveCanvas" width="900" height="330" aria-label="움직이는 음원과 파동의 모습"></canvas>
+<div>
+<button id="waveStart">▶ 시뮬레이션 시작</button>
+<button id="wavePause" class="secondary">일시정지</button>
+<button id="waveReset" class="secondary">초기화</button>
+</div>
+<p class="note">빨간 점은 움직이는 음원, 초록 점은 관찰자입니다. 음원이 이동하면서 연속적으로 파동을 내보내면 진행 방향의 파동 간격이 좁아지고 반대쪽은 넓어집니다.</p>
+</section>
+
+<section class="panel" id="micSection">
 <h2>② 마이크로 내 목소리 분석하기</h2>
-<p class="note">마이크 시작을 누르고 브라우저의 마이크 사용을 허용한 뒤 말해 보세요. 목소리의 기본 주파수를 추정해 시간에 따른 그래프로 표시합니다.</p>
+<p class="note">마이크 시작을 누르고 사용 권한을 허용한 다음 평소 목소리로 말해 보세요. 목소리의 기본 주파수를 추정해 실시간 그래프로 나타냅니다.</p>
 <div>
 <button id="micStart">🎙 마이크 시작</button>
 <button id="micStop" class="secondary" disabled>마이크 종료</button>
-<button id="playRecording" class="secondary" disabled>녹음 재생</button>
+<button id="clearGraph" class="secondary">그래프 지우기</button>
 </div>
-<p id="micStatus" class="status">마이크 대기 중</p>
+<p id="micStatus" class="status" role="status" aria-live="polite">마이크 대기 중 · 시작 버튼을 눌러 주세요.</p>
 <div class="results">
-<div class="result"><small>현재 추정 주파수</small><strong id="pitchNow">-- Hz</strong></div>
-<div class="result"><small>분석 구간 평균</small><strong id="pitchAverage">-- Hz</strong></div>
-<div class="result"><small>분석된 데이터</small><strong id="sampleCount">0개</strong></div>
+<div class="result"><small>현재 목소리 주파수</small><strong id="pitchNow">-- Hz</strong></div>
+<div class="result"><small>측정 평균</small><strong id="pitchAverage">-- Hz</strong></div>
+<div class="result"><small>측정 데이터</small><strong id="sampleCount">0개</strong></div>
 </div>
-<h3>목소리 주파수 변화 그래프</h3>
-<canvas id="pitchCanvas" width="900" height="300"></canvas>
-<p class="note">세로축은 주파수(Hz), 가로축은 측정 시간(초)입니다. 목소리가 작거나 주변 소음이 크면 주파수 추정이 불안정할 수 있습니다.</p>
-<p class="note"><b>중요:</b> 마이크는 목소리의 높낮이 변화를 측정합니다. 가만히 서서 말하는 것만으로 도플러 효과가 생기는 것은 아닙니다. 실제 도플러 효과를 확인하려면 음원과 관찰자 사이의 상대 운동이 필요합니다.</p>
+<h3>시간에 따른 주파수 변화</h3>
+<canvas id="pitchCanvas" width="900" height="330" aria-label="목소리 주파수 변화 그래프"></canvas>
+<p class="note">가로축은 측정 시간(초), 세로축은 주파수(Hz)입니다. 주변 소음이 크거나 목소리가 작으면 측정값이 불안정할 수 있습니다.</p>
+<div class="notice"><b>과학적 주의:</b> 이 실험은 마이크로 내 목소리의 높낮이 변화를 분석합니다. 제자리에서 말하는 것만으로 도플러 효과가 발생하는 것은 아닙니다. 도플러 효과를 확인하려면 음원과 관찰자 사이의 상대 운동이 필요합니다.</div>
 </section>
 
-<section class="panel">
+<section class="panel" id="soundSection">
 <h2>③ 소리 비교 실험</h2>
-<p class="note">같은 원래 주파수와, 음원이 관찰자에게 다가오는 상황을 계산한 주파수를 각각 들어보세요.</p>
+<p class="note">같은 음원이 내는 원래 소리와, 관찰자 쪽으로 다가오는 상황에서 계산한 소리를 차례로 들어 보세요.</p>
 <div class="controls">
-<div><label>원래 소리 주파수: <span id="toneValue" class="value">500</span> Hz</label><input id="toneFrequency" type="range" min="200" max="1000" value="500"></div>
-<div><label>음원 속도(관찰자 쪽): <span id="toneSpeedValue" class="value">20</span> m/s</label><input id="toneSpeed" type="range" min="0" max="80" value="20"></div>
+<div><label for="toneFrequency">원래 주파수: <span id="toneValue" class="value">500</span> Hz</label><input id="toneFrequency" type="range" min="200" max="1000" step="10" value="500"></div>
+<div><label for="toneSpeed">음원 접근 속력: <span id="toneSpeedValue" class="value">20</span> m/s</label><input id="toneSpeed" type="range" min="0" max="80" step="1" value="20"></div>
 </div>
 <div class="results">
 <div class="result"><small>원래 소리</small><strong id="baseHz">500 Hz</strong></div>
-<div class="result"><small>다가올 때 들리는 소리(계산)</small><strong id="dopplerHz">531 Hz</strong></div>
+<div class="result"><small>다가올 때 관찰 주파수</small><strong id="dopplerHz">531.3 Hz</strong></div>
 </div>
 <button id="playBase">▶ 원래 소리 듣기</button>
-<button id="playDoppler">▶ 도플러 적용 소리 듣기</button>
-<button id="stopTone" class="secondary">소리 정지</button>
-<p class="note">이 소리는 원리를 비교하기 위한 전자음입니다. 실제 이동 음원의 녹음이 아니라 도플러 공식으로 계산한 주파수를 재생합니다.</p>
+<button id="playShifted">▶ 도플러 적용 소리 듣기</button>
+<button id="stopTone" class="secondary">■ 소리 정지</button>
+<p id="toneStatus" class="small">소리 재생은 버튼을 눌렀을 때만 시작됩니다.</p>
+<p class="note">소리는 원리를 비교하기 위해 브라우저에서 직접 생성하는 전자음입니다. 실제 이동 음원을 녹음한 것은 아닙니다.</p>
 </section>
 
-<section class="panel">
-<h2>④ 도플러 효과 계산 및 기존 실험 조건</h2>
+<section class="panel" id="calcSection">
+<h2>④ 도플러 효과 계산 실험</h2>
+<p class="note">속도와 주파수를 바꾸며 관찰 주파수가 어떻게 달라지는지 확인하세요. 속도는 오른쪽 방향을 (+)로 정합니다.</p>
 <div class="controls">
-<div><label>음원 속도(오른쪽 +): <span id="sv" class="value">20</span> m/s</label><input id="source" type="range" min="-100" max="100" value="20"></div>
-<div><label>관찰자 속도(오른쪽 +): <span id="ov" class="value">0</span> m/s</label><input id="observer" type="range" min="-100" max="100" value="0"></div>
-<div><label>원래 주파수: <span id="fv" class="value">500</span> Hz</label><input id="frequency" type="range" min="100" max="1500" value="500"></div>
-<div><label>소리의 속력: <span id="vv" class="value">340</span> m/s</label><input id="sound" type="range" min="300" max="360" value="340"></div>
+<div><label for="source">음원 속도: <span id="sv" class="value">20</span> m/s</label><input id="source" type="range" min="-100" max="100" value="20"></div>
+<div><label for="observer">관찰자 속도: <span id="ov" class="value">0</span> m/s</label><input id="observer" type="range" min="-100" max="100" value="0"></div>
+<div><label for="frequency">원래 주파수: <span id="fv" class="value">500</span> Hz</label><input id="frequency" type="range" min="100" max="1500" value="500"></div>
+<div><label for="sound">소리의 속력: <span id="vv" class="value">340</span> m/s</label><input id="sound" type="range" min="300" max="360" value="340"></div>
 </div>
 <div class="results">
 <div class="result"><small>원래 주파수</small><strong id="original">500 Hz</strong></div>
 <div class="result"><small>관찰 주파수</small><strong id="observed">531.3 Hz</strong></div>
-<div class="result"><small>변화량</small><strong id="difference">31.3 Hz</strong></div>
-<div class="result"><small>파장</small><strong id="wavelength">0.680 m</strong></div>
+<div class="result"><small>주파수 변화량</small><strong id="difference">+31.3 Hz</strong></div>
+<div class="result"><small>음원의 파장</small><strong id="wavelength">0.680 m</strong></div>
 </div>
-<p id="explanation" class="note"></p>
-<p class="note">일직선 운동, 일정한 매질, 음원 속력이 소리의 속력보다 작은 조건의 식: f′ = f × (v − vo) / (v − vs)</p>
+<div class="formula">f′ = f × (v − vₒ) / (v − vₛ)</div>
+<p id="calcExplanation" class="notice" aria-live="polite"></p>
+<p class="small">이 계산은 음원과 관찰자가 일직선상에 있고 관찰자가 음원의 오른쪽에 있으며, 소리가 오른쪽으로 전달되는 상황을 가정합니다. 음원 속력은 소리의 속력보다 작아야 합니다.</p>
 </section>
 </main>
+<footer>도플러 효과 학습용 시뮬레이터 · 마이크 분석은 이 브라우저에서 실시간으로 처리되며 서버로 전송하지 않습니다.</footer>
+
 <script>
-const $=id=>document.getElementById(id);
-const wave=$('waveCanvas'),wctx=wave.getContext('2d');
-let waveRunning=false,waveTime=0,waveLast=0,waveRings=[];
-function drawWave(){
- wctx.clearRect(0,0,wave.width,wave.height);wctx.fillStyle='#081321';wctx.fillRect(0,0,900,300);
- const sx=180+Math.sin(waveTime*.35)*65,ox=710;
- waveRings.forEach(r=>{wctx.beginPath();wctx.strokeStyle='rgba(96,165,250,'+Math.max(0,1-r.r/480)+')';wctx.lineWidth=2;wctx.arc(r.x,145,r.r,0,Math.PI*2);wctx.stroke()});
- wctx.fillStyle='#fb7185';wctx.beginPath();wctx.arc(sx,145,13,0,Math.PI*2);wctx.fill();
- wctx.fillStyle='#4ade80';wctx.beginPath();wctx.arc(ox,145,13,0,Math.PI*2);wctx.fill();
- wctx.fillStyle='white';wctx.font='16px Arial';wctx.fillText('움직이는 음원',sx-45,185);wctx.fillText('관찰자',ox-25,185);
+"use strict";
+const byId = function(id){return document.getElementById(id);};
+
+/* 시작 버튼 */
+byId("goExperiment").addEventListener("click",function(){
+ byId("waveSection").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+/* 파동 시뮬레이션 */
+const waveCanvas=byId("waveCanvas");
+const waveCtx=waveCanvas.getContext("2d");
+let waveRunning=false,waveFrameId=0,lastFrame=0,elapsed=0,lastEmit=0,waves=[];
+function sourceX(t){
+ const cycle=(t%8)/8;
+ return 170+cycle*390;
 }
-function waveFrame(t){if(!waveRunning)return;const dt=Math.min((t-waveLast)/1000||0,.05);waveLast=t;waveTime+=dt;
- if(Math.floor(waveTime*5)!==Math.floor((waveTime-dt)*5))waveRings.push({x:180+Math.sin(waveTime*.35)*65,r:0});
- waveRings.forEach(r=>r.r+=115*dt);waveRings=waveRings.filter(r=>r.r<480);drawWave();requestAnimationFrame(waveFrame)}
-$('startWave').onclick=()=>{if(waveRunning)return;waveRunning=true;waveLast=performance.now();requestAnimationFrame(waveFrame)};
-$('pauseWave').onclick=()=>waveRunning=false;
-$('resetWave').onclick=()=>{waveRunning=false;waveTime=0;waveRings=[];drawWave()};
+function drawWave(){
+ const W=waveCanvas.width,H=waveCanvas.height,sy=155,ox=760;
+ waveCtx.clearRect(0,0,W,H);
+ waveCtx.fillStyle="#081321";waveCtx.fillRect(0,0,W,H);
+ waveCtx.strokeStyle="#263b56";waveCtx.lineWidth=1;
+ for(let x=40;x<W;x+=40){waveCtx.beginPath();waveCtx.moveTo(x,25);waveCtx.lineTo(x,H-25);waveCtx.stroke();}
+ waveCtx.strokeStyle="#405873";waveCtx.beginPath();waveCtx.moveTo(30,sy);waveCtx.lineTo(W-30,sy);waveCtx.stroke();
+ waves.forEach(function(w){
+  const radius=(elapsed-w.t)*105;
+  if(radius>0&&radius<1000){
+   waveCtx.beginPath();waveCtx.strokeStyle="rgba(96,165,250,"+Math.max(.12,1-radius/800)+")";waveCtx.lineWidth=2;
+   waveCtx.arc(w.x,sy,radius,0,Math.PI*2);waveCtx.stroke();
+  }
+ });
+ const sx=sourceX(elapsed);
+ waveCtx.fillStyle="#fb7185";waveCtx.beginPath();waveCtx.arc(sx,sy,14,0,Math.PI*2);waveCtx.fill();
+ waveCtx.fillStyle="#4ade80";waveCtx.beginPath();waveCtx.arc(ox,sy,14,0,Math.PI*2);waveCtx.fill();
+ waveCtx.fillStyle="#edf4ff";waveCtx.font="17px Arial";waveCtx.fillText("음원",sx-18,sy+42);waveCtx.fillText("관찰자",ox-30,sy+42);
+ waveCtx.fillStyle="#9fb5d0";waveCtx.font="13px Arial";waveCtx.fillText("음원이 오른쪽으로 이동합니다 →",28,28);
+}
+function animateWave(timestamp){
+ if(!waveRunning)return;
+ if(!lastFrame)lastFrame=timestamp;
+ const dt=Math.min((timestamp-lastFrame)/1000,.05);
+ lastFrame=timestamp;elapsed+=dt;
+ if(elapsed-lastEmit>=.55){waves.push({x:sourceX(elapsed),t:elapsed});lastEmit=elapsed;}
+ waves=waves.filter(function(w){return elapsed-w.t<7;});
+ drawWave();waveFrameId=requestAnimationFrame(animateWave);
+}
+byId("waveStart").addEventListener("click",function(){
+ if(waveRunning)return;
+ waveRunning=true;lastFrame=0;waveFrameId=requestAnimationFrame(animateWave);
+});
+byId("wavePause").addEventListener("click",function(){waveRunning=false;cancelAnimationFrame(waveFrameId);});
+byId("waveReset").addEventListener("click",function(){
+ waveRunning=false;cancelAnimationFrame(waveFrameId);elapsed=0;lastEmit=0;lastFrame=0;waves=[];drawWave();
+});
 drawWave();
 
-let audioContext=null,stream=null,analyser=null,micFrame=0,mediaRecorder=null,recordedChunks=[],recordedUrl=null;
-let pitchSamples=[],startTime=0;
-const pitchCanvas=$('pitchCanvas'),pctx=pitchCanvas.getContext('2d');
+/* 목소리 주파수 분석 */
+const pitchCanvas=byId("pitchCanvas"),pitchCtx=pitchCanvas.getContext("2d");
+let micStream=null,micContext=null,micAnalyser=null,micSource=null,micAnimation=0;
+let pitchSamples=[],micStartTime=0,lastPitchDraw=0;
 function drawPitch(){
- pctx.clearRect(0,0,900,300);pctx.fillStyle='#081321';pctx.fillRect(0,0,900,300);
- pctx.strokeStyle='#334155';pctx.lineWidth=1;
- for(let i=0;i<=4;i++){let y=25+i*55;pctx.beginPath();pctx.moveTo(55,y);pctx.lineTo(880,y);pctx.stroke();pctx.fillStyle='#cbd5e1';pctx.font='12px Arial';pctx.fillText((1000-i*200)+' Hz',5,y+4)}
- pctx.fillStyle='#cbd5e1';pctx.fillText('시간 →',820,285);
+ const W=pitchCanvas.width,H=pitchCanvas.height,left=62,right=18,top=20,bottom=42;
+ pitchCtx.clearRect(0,0,W,H);pitchCtx.fillStyle="#081321";pitchCtx.fillRect(0,0,W,H);
+ const minF=70,maxF=700;
+ pitchCtx.font="13px Arial";pitchCtx.fillStyle="#cbd5e1";pitchCtx.strokeStyle="#334155";pitchCtx.lineWidth=1;
+ [100,250,400,550,700].forEach(function(f){
+  const y=top+(maxF-f)/(maxF-minF)*(H-top-bottom);
+  pitchCtx.beginPath();pitchCtx.moveTo(left,y);pitchCtx.lineTo(W-right,y);pitchCtx.stroke();
+  pitchCtx.fillText(f+" Hz",5,y+4);
+ });
+ pitchCtx.fillText("시간(초) →",W-100,H-10);
  if(pitchSamples.length<2)return;
- const shown=pitchSamples.slice(-100),minT=shown[0].t,maxT=Math.max(minT+1,shown[shown.length-1].t);
- pctx.strokeStyle='#60a5fa';pctx.lineWidth=3;pctx.beginPath();
- shown.forEach((s,i)=>{let x=55+(s.t-minT)/(maxT-minT)*825,y=245-(Math.max(100,Math.min(1000,s.f))-100)/900*220;if(i===0)pctx.moveTo(x,y);else pctx.lineTo(x,y)});pctx.stroke();
+ const shown=pitchSamples.slice(-120),start=shown[0].t,end=Math.max(start+1,shown[shown.length-1].t);
+ pitchCtx.strokeStyle="#60a5fa";pitchCtx.lineWidth=3;pitchCtx.beginPath();
+ shown.forEach(function(p,i){
+  const x=left+(p.t-start)/(end-start)*(W-left-right);
+  const clamped=Math.max(minF,Math.min(maxF,p.f));
+  const y=top+(maxF-clamped)/(maxF-minF)*(H-top-bottom);
+  if(i===0)pitchCtx.moveTo(x,y);else pitchCtx.lineTo(x,y);
+ });
+ pitchCtx.stroke();
 }
-drawPitch();
-function estimatePitch(buf,sampleRate){
- let rms=0;for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/buf.length);if(rms<.012)return null;
- let bestOffset=-1,bestCorr=0;
- const minLag=Math.floor(sampleRate/1000),maxLag=Math.min(Math.floor(sampleRate/70),buf.length/2);
- for(let lag=minLag;lag<=maxLag;lag++){let corr=0;for(let i=0;i<buf.length-lag;i+=2)corr+=buf[i]*buf[i+lag];corr/=buf.length-lag;if(corr>bestCorr){bestCorr=corr;bestOffset=lag}}
- if(bestOffset<0||bestCorr<.01)return null;
- return sampleRate/bestOffset;
+function estimatePitch(buffer,sampleRate){
+ let sum=0;
+ for(let i=0;i<buffer.length;i++)sum+=buffer[i]*buffer[i];
+ const rms=Math.sqrt(sum/buffer.length);
+ if(rms<0.012)return null;
+ const minLag=Math.floor(sampleRate/700),maxLag=Math.min(Math.floor(sampleRate/70),Math.floor(buffer.length/2));
+ let bestLag=-1,bestCorr=0;
+ for(let lag=minLag;lag<=maxLag;lag++){
+  let corr=0,energyA=0,energyB=0;
+  for(let i=0;i<buffer.length-lag;i+=2){
+   const a=buffer[i],b=buffer[i+lag];corr+=a*b;energyA+=a*a;energyB+=b*b;
+  }
+  const norm=corr/Math.sqrt((energyA*energyB)||1);
+  if(norm>bestCorr){bestCorr=norm;bestLag=lag;}
+ }
+ if(bestLag<0||bestCorr<0.55)return null;
+ /* 주변 lag를 이용한 간단한 보정 */
+ let refined=bestLag;
+ if(bestLag>minLag&&bestLag<maxLag){
+  const corrAt=function(lag){
+   let c=0,a=0,b=0;
+   for(let i=0;i<buffer.length-lag;i+=2){const x=buffer[i],y=buffer[i+lag];c+=x*y;a+=x*x;b+=y*y;}
+   return c/Math.sqrt((a*b)||1);
+  };
+  const y1=corrAt(bestLag-1),y2=corrAt(bestLag),y3=corrAt(bestLag+1);
+  const denom=y1-2*y2+y3;
+  if(Math.abs(denom)>1e-8)refined+=0.5*(y1-y3)/denom;
+ }
+ const hz=sampleRate/refined;
+ return hz>=70&&hz<=700?hz:null;
 }
-function micLoop(){
- if(!analyser)return;
- const data=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(data);
- const f=estimatePitch(data,audioContext.sampleRate);
- if(f&&f>=70&&f<=1000){const t=(performance.now()-startTime)/1000;pitchSamples.push({t,f});if(pitchSamples.length>300)pitchSamples.shift();
- $('pitchNow').textContent=f.toFixed(0)+' Hz';$('sampleCount').textContent=pitchSamples.length+'개';
- const avg=pitchSamples.reduce((s,x)=>s+x.f,0)/pitchSamples.length;$('pitchAverage').textContent=avg.toFixed(0)+' Hz';drawPitch()}
- micFrame=requestAnimationFrame(micLoop);
+function micLoop(timestamp){
+ if(!micAnalyser)return;
+ if(timestamp-lastPitchDraw>=75){
+  lastPitchDraw=timestamp;
+  const data=new Float32Array(micAnalyser.fftSize);
+  micAnalyser.getFloatTimeDomainData(data);
+  const pitch=estimatePitch(data,micContext.sampleRate);
+  if(pitch){
+   const t=(performance.now()-micStartTime)/1000;
+   pitchSamples.push({t:t,f:pitch});
+   if(pitchSamples.length>500)pitchSamples.shift();
+   byId("pitchNow").textContent=pitch.toFixed(1)+" Hz";
+   byId("sampleCount").textContent=pitchSamples.length+"개";
+   const avg=pitchSamples.reduce(function(total,p){return total+p.f;},0)/pitchSamples.length;
+   byId("pitchAverage").textContent=avg.toFixed(1)+" Hz";
+   drawPitch();
+  }
+ }
+ micAnimation=requestAnimationFrame(micLoop);
 }
-$('micStart').onclick=async()=>{
+async function stopMic(message){
+ cancelAnimationFrame(micAnimation);micAnalyser=null;
+ if(micStream){micStream.getTracks().forEach(function(track){track.stop();});micStream=null;}
+ if(micSource){try{micSource.disconnect();}catch(e){}micSource=null;}
+ if(micContext){try{await micContext.close();}catch(e){}micContext=null;}
+ byId("micStart").disabled=false;byId("micStop").disabled=true;
+ if(message)byId("micStatus").textContent=message;
+}
+byId("micStart").addEventListener("click",async function(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  byId("micStatus").textContent="이 브라우저에서 마이크 기능을 사용할 수 없습니다. 최신 Safari 또는 Chrome의 HTTPS 페이지에서 열어 주세요.";return;
+ }
+ byId("micStart").disabled=true;byId("micStatus").textContent="마이크 권한을 기다리는 중입니다.";
  try{
-  stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  audioContext=new (window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
-  analyser=audioContext.createAnalyser();analyser.fftSize=4096;audioContext.createMediaStreamSource(stream).connect(analyser);
-  pitchSamples=[];startTime=performance.now();drawPitch();
-  if(window.MediaRecorder){recordedChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};mediaRecorder.onstop=()=>{const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(blob);$('playRecording').disabled=false};mediaRecorder.start()}
-  $('micStart').disabled=true;$('micStop').disabled=false;$('micStatus').textContent='마이크 작동 중 · 편안한 목소리로 말해 보세요.';micLoop();
- }catch(e){$('micStatus').textContent='마이크를 사용할 수 없습니다. 사이트 권한과 HTTPS 연결을 확인해 주세요. ('+e.name+')'}
-};
-$('micStop').onclick=()=>{
- cancelAnimationFrame(micFrame);analyser=null;if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
- if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
- if(audioContext){audioContext.close();audioContext=null}
- $('micStart').disabled=false;$('micStop').disabled=true;$('micStatus').textContent='분석 종료. 녹음 재생 버튼으로 방금 녹음한 소리를 들을 수 있습니다.';
-};
-$('playRecording').onclick=()=>{if(recordedUrl){const a=new Audio(recordedUrl);a.play()}};
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)throw new Error("AudioContext를 지원하지 않는 브라우저입니다.");
+  micContext=new AudioCtx();await micContext.resume();
+  micAnalyser=micContext.createAnalyser();micAnalyser.fftSize=2048;micAnalyser.smoothingTimeConstant=0;
+  micSource=micContext.createMediaStreamSource(micStream);micSource.connect(micAnalyser);
+  pitchSamples=[];micStartTime=performance.now();lastPitchDraw=0;
+  byId("pitchNow").textContent="-- Hz";byId("pitchAverage").textContent="-- Hz";byId("sampleCount").textContent="0개";drawPitch();
+  byId("micStart").disabled=true;byId("micStop").disabled=false;
+  byId("micStatus").textContent="마이크 작동 중 · 목소리를 내 보세요.";
+  micAnimation=requestAnimationFrame(micLoop);
+ }catch(error){
+  await stopMic("마이크를 시작하지 못했습니다: "+(error.name==="NotAllowedError"?"브라우저의 마이크 권한을 허용해 주세요.":error.message));
+ }
+});
+byId("micStop").addEventListener("click",function(){stopMic("측정을 종료했습니다. 마이크 연결도 해제했습니다.");});
+byId("clearGraph").addEventListener("click",function(){
+ pitchSamples=[];byId("pitchNow").textContent="-- Hz";byId("pitchAverage").textContent="-- Hz";byId("sampleCount").textContent="0개";drawPitch();
+});
 
-function toneValues(){const f=Number($('toneFrequency').value),s=Number($('toneSpeed').value),v=340;return {f,shift:f*v/(v-s)}}
-function updateTone(){const a=toneValues();$('toneValue').textContent=a.f;$('toneSpeedValue').textContent=$('toneSpeed').value;$('baseHz').textContent=a.f+' Hz';$('dopplerHz').textContent=a.shift.toFixed(1)+' Hz'}
-$('toneFrequency').oninput=updateTone;$('toneSpeed').oninput=updateTone;updateTone();
-let toneOsc=null,toneGain=null;
-function playTone(freq){stopTone();toneContext().then(ac=>{toneOsc=ac.createOscillator();toneGain=ac.createGain();toneOsc.type='sine';toneOsc.frequency.value=freq;toneGain.gain.value=.12;toneOsc.connect(toneGain);toneGain.connect(ac.destination);toneOsc.start()})}
-async function toneContext(){if(!audioContext)audioContext=new (window.AudioContext||window.webkitAudioContext)();await audioContext.resume();return audioContext}
-function stopTone(){if(toneOsc){try{toneOsc.stop()}catch(e){}toneOsc.disconnect();toneOsc=null}}
-$('playBase').onclick=()=>playTone(toneValues().f);$('playDoppler').onclick=()=>playTone(toneValues().shift);$('stopTone').onclick=stopTone;
-
-const source=$('source'),observer=$('observer'),frequency=$('frequency'),sound=$('sound');
-function updateCalc(){
- const vs=+source.value,vo=+observer.value,f=+frequency.value,v=+sound.value;
- $('sv').textContent=vs;$('ov').textContent=vo;$('fv').textContent=f;$('vv').textContent=v;
- const den=v-vs;if(den<=0){$('observed').textContent='계산 불가';$('explanation').textContent='음원 속력은 소리의 속력보다 작아야 합니다.';return}
- const obs=f*(v-vo)/den;
- $('original').textContent=f+' Hz';$('observed').textContent=obs.toFixed(1)+' Hz';$('difference').textContent=(obs-f).toFixed(1)+' Hz';$('wavelength').textContent=(v/f).toFixed(3)+' m';
- $('explanation').textContent=obs>f?'관찰 주파수가 증가하여 더 높은 음으로 들립니다.':obs<f?'관찰 주파수가 감소하여 더 낮은 음으로 들립니다.':'주파수 변화가 없습니다.';
+/* 전자음 비교: 마이크 오디오와 별도의 AudioContext 사용 */
+let toneContext=null,toneOscillator=null,toneGain=null;
+async function getToneContext(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)throw new Error("이 브라우저는 소리 재생을 지원하지 않습니다.");
+ if(!toneContext)toneContext=new AudioCtx();
+ if(toneContext.state==="suspended")await toneContext.resume();
+ return toneContext;
 }
-[source,observer,frequency,sound].forEach(el=>el.addEventListener('input',updateCalc));updateCalc();
+function stopTone(){
+ if(toneOscillator){try{toneOscillator.stop();}catch(e){}try{toneOscillator.disconnect();}catch(e){}toneOscillator=null;}
+ if(toneGain){try{toneGain.disconnect();}catch(e){}toneGain=null;}
+}
+async function playTone(hz,label){
+ stopTone();
+ try{
+  const ctx=await getToneContext();
+  toneOscillator=ctx.createOscillator();toneGain=ctx.createGain();
+  toneOscillator.type="sine";toneOscillator.frequency.setValueAtTime(hz,ctx.currentTime);
+  toneGain.gain.setValueAtTime(0.0001,ctx.currentTime);
+  toneGain.gain.exponentialRampToValueAtTime(0.12,ctx.currentTime+0.04);
+  toneOscillator.connect(toneGain);toneGain.connect(ctx.destination);toneOscillator.start();
+  byId("toneStatus").textContent=label+" 재생 중 · 소리 정지 버튼을 누르면 멈춥니다.";
+ }catch(error){byId("toneStatus").textContent="소리를 재생할 수 없습니다: "+error.message;}
+}
+function updateTone(){
+ const f=Number(byId("toneFrequency").value),s=Number(byId("toneSpeed").value),shift=f*340/(340-s);
+ byId("toneValue").textContent=f;byId("toneSpeedValue").textContent=s;
+ byId("baseHz").textContent=f+" Hz";byId("dopplerHz").textContent=shift.toFixed(1)+" Hz";
+}
+byId("toneFrequency").addEventListener("input",updateTone);
+byId("toneSpeed").addEventListener("input",updateTone);
+byId("playBase").addEventListener("click",function(){playTone(Number(byId("toneFrequency").value),"원래 주파수");});
+byId("playShifted").addEventListener("click",function(){
+ const f=Number(byId("toneFrequency").value),s=Number(byId("toneSpeed").value);
+ playTone(f*340/(340-s),"도플러 효과 적용 주파수");
+});
+byId("stopTone").addEventListener("click",function(){stopTone();byId("toneStatus").textContent="소리를 정지했습니다.";});
+updateTone();
+
+/* 도플러 공식 계산 */
+const source=byId("source"),observer=byId("observer"),frequency=byId("frequency"),sound=byId("sound");
+function updateCalculation(){
+ const vs=Number(source.value),vo=Number(observer.value),f=Number(frequency.value),v=Number(sound.value);
+ byId("sv").textContent=vs;byId("ov").textContent=vo;byId("fv").textContent=f;byId("vv").textContent=v;
+ const denominator=v-vs;
+ if(denominator<=0){
+  byId("original").textContent=f+" Hz";byId("observed").textContent="계산 불가";byId("difference").textContent="--";byId("wavelength").textContent="--";
+  byId("calcExplanation").textContent="음원 속력은 소리의 속력보다 작아야 합니다. 음원 속도를 낮춰 주세요.";return;
+ }
+ const observed=f*(v-vo)/denominator;
+ byId("original").textContent=f+" Hz";
+ byId("observed").textContent=observed.toFixed(1)+" Hz";
+ byId("difference").textContent=(observed-f>=0?"+":"")+(observed-f).toFixed(1)+" Hz";
+ byId("wavelength").textContent=(v/f).toFixed(3)+" m";
+ if(observed>f+0.05)byId("calcExplanation").textContent="관찰 주파수가 원래보다 높아졌습니다. 이 설정에서는 관찰자가 음원에 가까워지는 효과가 더 크게 나타납니다.";
+ else if(observed<f-0.05)byId("calcExplanation").textContent="관찰 주파수가 원래보다 낮아졌습니다. 이 설정에서는 관찰자에게 도달하는 파동의 빈도가 감소합니다.";
+ else byId("calcExplanation").textContent="관찰 주파수가 원래 주파수와 거의 같습니다. 현재 속도 조건에서는 주파수 변화가 거의 없습니다.";
+}
+[source,observer,frequency,sound].forEach(function(el){el.addEventListener("input",updateCalculation);});
+updateCalculation();
+
+/* 페이지를 떠날 때 마이크 연결 해제 */
+window.addEventListener("pagehide",function(){
+ if(micStream)micStream.getTracks().forEach(function(track){track.stop();});
+ stopTone();
+});
 </script>
 </body>
 </html>
