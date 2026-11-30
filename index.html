@@ -1,9 +1,17 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b1220"><title>도플러 효과 실험실</title>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>도플러 효과 실험실</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.6}
-header{text-align:center;padding:38px 16px;background:linear-gradient(135deg,#142c50,#243b68)}h1{margin:0 0 8px;font-size:clamp(27px,5vw,38px)}header p{margin:0;color:#d0def1}
-main{width:min(920px,92%);margin:24px auto 50px}.intro,.tile{background:#17263d;border:1px solid #334b6b;border-radius:17px;padding:20px;margin:16px 0}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#edf4ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.6}
+header{text-align:center;padding:38px 16px;background:linear-gradient(135deg,#142c50,#243b68)}
+h1{margin:0 0 8px;font-size:clamp(27px,5vw,38px)}header p{margin:0;color:#d0def1}
+main{width:min(920px,92%);margin:24px auto 50px}
+.intro,.tile{background:#17263d;border:1px solid #334b6b;border-radius:17px;padding:20px;margin:16px 0}
 .notice{padding:12px;background:#203651;border-left:4px solid #60a5fa;border-radius:8px;color:#d7e7fb;font-size:14px}
 iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#050a12;margin-top:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
@@ -12,21 +20,52 @@ iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#050a
 a.button{display:inline-block;text-align:center;text-decoration:none;background:#3478e5;color:white;font-weight:700;padding:11px 15px;border-radius:10px}
 a.button:hover{background:#4789f3}.tile .symbol{font-size:25px;margin-bottom:8px}
 footer{text-align:center;color:#91a4bd;font-size:12px;padding:0 16px 25px}
-
-.splash{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,#203e68 0,#0b1220 65%);transition:opacity .7s,visibility .7s}
-.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.loading-scene{display:none;margin:22px auto 0;width:min(340px,78vw)}
-.loading-scene.active{display:block}.runner-track{height:7px;background:#263f60;border-radius:20px;position:relative;margin:22px 0 10px;overflow:visible}
-.runner-bar{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:20px;transition:width .12s linear}
-.runner{position:absolute;left:0;bottom:3px;font-size:34px;transform:translateX(-50%);filter:drop-shadow(0 0 9px #60a5fa);animation:runBounce .22s infinite alternate}
+/* 시작 전 로딩 화면 */
+.splash{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,#203e68 0,#0b1220 65%)}
+.splash-inner{text-align:center;padding:24px;width:100%;position:relative;z-index:2}
+.loading-view{display:block}
+.loading-view h1{font-size:clamp(30px,7vw,46px);color:#edf4ff}
+.loading-scene{display:block;margin:28px auto 0;width:min(340px,78vw)}
+.runner-track{height:9px;background:#263f60;border-radius:20px;position:relative;margin:22px 0 12px;overflow:visible}
+.runner-bar{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:20px}
+.runner{position:absolute;left:0;bottom:4px;font-size:34px;transform:translateX(-50%);filter:drop-shadow(0 0 9px #60a5fa);animation:runBounce .22s infinite alternate}
 .loading-label{font-size:13px;color:#bcd5f5;letter-spacing:1px}
 @keyframes runBounce{from{transform:translate(-50%,0) rotate(-8deg)}to{transform:translate(-50%,-7px) rotate(8deg)}}
-.splash.loading .orbit-art{animation-duration:2.2s}
-.splash-inner{text-align:center;padding:24px;position:relative;z-index:2}.splash h1{font-size:clamp(34px,7vw,58px);text-shadow:0 0 24px #60a5fa;letter-spacing:1px}.splash p{color:#c5d9f3}.start-game{border:0;border-radius:999px;padding:14px 32px;background:#3b82f6;color:white;font-size:18px;font-weight:800;box-shadow:0 0 25px #3b82f6;cursor:pointer;animation:pulse 1.7s infinite}
-.orbit-art{width:min(70vw,280px);aspect-ratio:1;border:2px dashed #6ea8ff;border-radius:50%;margin:24px auto;position:relative;animation:spin 8s linear infinite}.orbit-art:before{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fb7185;box-shadow:0 0 24px #fb7185;left:calc(50% - 10px);top:-10px}.orbit-art:after{content:'관찰자';position:absolute;right:-35px;top:calc(50% - 12px);color:#4ade80;font-size:13px;animation:spin 8s linear infinite reverse}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 38px #60a5fa}}
-</style></head><body>
-<div class="splash" id="splash"><div class="splash-inner"><div style="font-size:13px;letter-spacing:5px;color:#9bcaff">PHYSICS SIMULATION</div><h1>도플러 효과 실험실</h1><p>움직임을 관찰하고, 소리를 직접 실험하세요.</p><div class="orbit-art"></div><a class="start-game" href="home.html">실험 시작하기 ▶</a><p style="font-size:12px;margin-top:16px">버튼을 누르면 실험실 메인 화면으로 이동합니다.</p></div></div>
+.start-view{display:none}
+.splash.ready .loading-view{display:none}
+.splash.ready .start-view{display:block}
+.splash h1{font-size:clamp(34px,7vw,58px);text-shadow:0 0 24px #60a5fa;letter-spacing:1px}
+.splash p{color:#c5d9f3}
+.start-game{display:inline-block;text-decoration:none;border:0;border-radius:999px;padding:14px 32px;background:#3b82f6;color:white;font-size:18px;font-weight:800;box-shadow:0 0 25px #3b82f6;cursor:pointer;animation:pulse 1.7s infinite}
+.orbit-art{width:min(70vw,280px);aspect-ratio:1;border:2px dashed #6ea8ff;border-radius:50%;margin:24px auto;position:relative;animation:spin 8s linear infinite}
+.orbit-art:before{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fb7185;box-shadow:0 0 24px #fb7185;left:calc(50% - 10px);top:-10px}
+.orbit-art:after{content:'관찰자';position:absolute;right:-35px;top:calc(50% - 12px);color:#4ade80;font-size:13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 38px #60a5fa}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash">
+  <div class="splash-inner">
+    <section class="loading-view" id="loadingView">
+      <div style="font-size:13px;letter-spacing:5px;color:#9bcaff">PHYSICS SIMULATION</div>
+      <h1>실험실을 준비하고 있어요</h1>
+      <p>도플러 효과 실험실에 접속하는 중...</p>
+      <div class="loading-scene">
+        <div class="runner-track"><div class="runner-bar" id="runnerBar"></div><div class="runner" id="runner">🏃</div></div>
+        <div class="loading-label" id="loadingLabel">LOADING 0%</div>
+      </div>
+    </section>
+    <section class="start-view" id="startView">
+      <div style="font-size:13px;letter-spacing:5px;color:#9bcaff">PHYSICS SIMULATION</div>
+      <h1>도플러 효과 실험실</h1>
+      <p>움직임을 관찰하고, 소리를 직접 실험하세요.</p>
+      <div class="orbit-art"></div>
+      <a class="start-game" href="home.html">실험 시작하기 ▶</a>
+      <p style="font-size:12px;margin-top:16px">버튼을 누르면 실험실 메인 화면으로 이동합니다.</p>
+    </section>
+  </div>
+</div>
 <header><h1>도플러 효과 실험실</h1><p>파동과 소리의 변화를 직접 실험하고 확인해 보세요.</p></header>
 <main>
 <section class="intro"><h2>도플러 효과란?</h2><div class="notice">음원과 관찰자 사이에 상대적인 운동이 있을 때 관찰되는 소리의 주파수가 달라지는 현상입니다. 서로 가까워지면 더 높은 음으로, 멀어지면 더 낮은 음으로 들립니다.</div>
@@ -39,4 +78,25 @@ footer{text-align:center;color:#91a4bd;font-size:12px;padding:0 16px 25px}
 <section class="tile"><div><div class="symbol">🔊</div><h2>③ 소리 실험실</h2><p>원래 주파수와 도플러 효과가 적용된 주파수를 소리로 비교합니다.</p></div><a class="button" href="sound.html">소리 실험 열기 →</a></section>
 <section class="tile"><div><div class="symbol">🧮</div><h2>④ 계산 실험실</h2><p>음원과 관찰자의 속도를 조절해 관찰 주파수를 계산합니다.</p></div><a class="button" href="calc.html">계산 실험 열기 →</a></section>
 </div></main><footer>도플러 효과 학습용 웹 실험실</footer>
-</body></html>
+<script>
+(function(){
+  var splash=document.getElementById('splash');
+  var bar=document.getElementById('runnerBar');
+  var runner=document.getElementById('runner');
+  var label=document.getElementById('loadingLabel');
+  var progress=0;
+  var timer=setInterval(function(){
+    progress+=4;
+    if(progress>100)progress=100;
+    bar.style.width=progress+'%';
+    runner.style.left=progress+'%';
+    label.textContent='LOADING '+progress+'%';
+    if(progress>=100){
+      clearInterval(timer);
+      setTimeout(function(){splash.className='splash ready';},250);
+    }
+  },90);
+})();
+</script>
+</body>
+</html>
