@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>도플러 효과 시뮬레이터</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:#f1f5f9;
+ font-family:Arial,sans-serif
+}
+header{
+ text-align:center;padding:25px 12px;background:#17243a
+}
+header h1{font-size:25px;margin:0 0 10px}
+header p{color:#bdc9d8;margin:0}
+main{max-width:950px;width:94%;margin:20px auto}
+.panel{
+ background:#1b2a40;border:1px solid #34465e;
+ border-radius:14px;padding:18px;margin-bottom:17px
+}
+h2{font-size:19px;margin-top:0}
+canvas{
+ width:100%;background:#091321;border-radius:10px;
+ display:block
+}
+.controls{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:18px
+}
+label{display:block;margin-bottom:8px}
+input{width:100%;accent-color:#60a5fa}
+.value{color:#93c5fd;font-weight:bold}
+.buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+button{
+ border:0;border-radius:8px;padding:11px 17px;
+ background:#3b82f6;color:white;font-weight:bold
+}
+.secondary{background:#475569}
+.results{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:10px
+}
+.result{background:#263951;padding:14px;border-radius:9px}
+.result small{color:#bdc9d8}
+.result strong{
+ display:block;color:#93c5fd;font-size:22px;margin-top:8px
+}
+.note{color:#bdc9d8;font-size:14px;line-height:1.7}
+table{width:100%;border-collapse:collapse;text-align:center}
+td,th{padding:10px;border-bottom:1px solid #475569}
+.status{color:#86efac;margin-top:12px}
+</style>
+</head>
+
+<body>
+<header>
+<h1>도플러 효과 시뮬레이터</h1>
+<p>음원과 관찰자의 움직임에 따른 주파수 변화</p>
+</header>
+
+<main>
+
+<section class="panel">
+<h2>① 파동 시뮬레이션</h2>
+<canvas id="canvas" width="900" height="350"></canvas>
+<div class="buttons">
+<button id="start">시작</button>
+<button id="pause" class="secondary">일시정지</button>
+<button id="reset" class="secondary">초기화</button>
+</div>
+<p class="status" id="status">대기 중</p>
+<p class="note">파란색 원은 음원에서 발생한 파동을 나타냅니다. 음원이 이동하면 진행 방향과 반대 방향의 파동 간격이 달라집니다.</p>
+</section>
+
+<section class="panel">
+<h2>② 실험 조건 설정</h2>
+<div class="controls">
+<div>
+<label>음원 속도: <span id="sv" class="value">20</span> m/s</label>
+<input id="source" type="range" min="-100" max="100" value="20">
+</div>
+<div>
+<label>관찰자 속도: <span id="ov" class="value">0</span> m/s</label>
+<input id="observer" type="range" min="-100" max="100" value="0">
+</div>
+<div>
+<label>원래 주파수: <span id="fv" class="value">500</span> Hz</label>
+<input id="frequency" type="range" min="100" max="1500" value="500">
+</div>
+<div>
+<label>소리의 속력: <span id="vv" class="value">340</span> m/s</label>
+<input id="sound" type="range" min="300" max="360" value="340">
+</div>
+</div>
+<p class="note">오른쪽 방향을 양수, 왼쪽 방향을 음수로 설정합니다.</p>
+</section>
+
+<section class="panel">
+<h2>③ 계산 결과</h2>
+<div class="results">
+<div class="result"><small>원래 주파수</small><strong id="original">500 Hz</strong></div>
+<div class="result"><small>관찰 주파수</small><strong id="observed">500 Hz</strong></div>
+<div class="result"><small>주파수 변화량</small><strong id="difference">0 Hz</strong></div>
+<div class="result"><small>파장</small><strong id="wavelength">0.680 m</strong></div>
+</div>
+<p class="note" id="explanation"></p>
+</section>
+
+<section class="panel">
+<h2>④ 도플러 효과 계산 원리</h2>
+<p class="note">일직선상에서 움직이는 음원과 관찰자를 기준으로 계산합니다.</p>
+<p style="text-align:center;font-size:22px;color:#93c5fd">
+f' = f × (v - vo) / (v - vs)
+</p>
+<p class="note">
+f' : 관찰 주파수<br>
+f : 원래 주파수<br>
+v : 소리의 속력<br>
+vo : 관찰자 속도 (오른쪽 양수)<br>
+vs : 음원 속도 (오른쪽 양수)
+</p>
+</section>
+
+<section class="panel">
+<h2>⑤ 실험 결과 기록</h2>
+<div class="buttons">
+<button id="save">현재 조건 기록</button>
+<button id="clear" class="secondary">기록 삭제</button>
+</div>
+<div style="overflow-x:auto;margin-top:15px">
+<table>
+<thead><tr><th>실험</th><th>음원 속도</th><th>관찰자 속도</th><th>관찰 주파수</th></tr></thead>
+<tbody id="history"></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+const source=document.getElementById("source");
+const observer=document.getElementById("observer");
+const frequency=document.getElementById("frequency");
+const sound=document.getElementById("sound");
+
+let running=false;
+let elapsed=0;
+let last=0;
+let waves=[];
+let count=0;
+
+function getValues(){
+ return {
+  vs:Number(source.value),
+  vo:Number(observer.value),
+  f:Number(frequency.value),
+  v:Number(sound.value)
+ };
+}
+
+function calculate(){
+ const a=getValues();
+ const denominator=a.v-a.vs;
+ if(denominator<=0)return null;
+ const observed=a.f*(a.v-a.vo)/denominator;
+ return {...a,observed,wavelength:a.v/a.f};
+}
+
+function update(){
+ const a=getValues();
+ document.getElementById("sv").textContent=a.vs;
+ document.getElementById("ov").textContent=a.vo;
+ document.getElementById("fv").textContent=a.f;
+ document.getElementById("vv").textContent=a.v;
+
+ const c=calculate();
+ if(!c){
+  document.getElementById("observed").textContent="계산 불가";
+  return;
+ }
+
+ document.getElementById("original").textContent=c.f+" Hz";
+ document.getElementById("observed").textContent=c.observed.toFixed(1)+" Hz";
+ document.getElementById("difference").textContent=(c.observed-c.f).toFixed(1)+" Hz";
+ document.getElementById("wavelength").textContent=c.wavelength.toFixed(3)+" m";
+
+ let message="관찰 주파수에 변화가 없습니다.";
+ if(c.observed>c.f)message="관찰 주파수가 증가했습니다. 더 높은 음으로 들립니다.";
+ if(c.observed<c.f)message="관찰 주파수가 감소했습니다. 더 낮은 음으로 들립니다.";
+ document.getElementById("explanation").textContent=message;
+}
+
+[source,observer,frequency,sound].forEach(el=>el.addEventListener("input",update));
+
+function drawPerson(x,y,color,label){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.arc(x,y-28,10,0,Math.PI*2);
+ ctx.fill();
+ ctx.strokeStyle=color;
+ ctx.lineWidth=5;
+ ctx.beginPath();
+ ctx.moveTo(x,y-17);
+ ctx.lineTo(x,y+15);
+ ctx.moveTo(x,y-5);
+ ctx.lineTo(x-12,y+7);
+ ctx.moveTo(x,y-5);
+ ctx.lineTo(x+12,y+7);
+ ctx.moveTo(x,y+15);
+ ctx.lineTo(x-9,y+29);
+ ctx.moveTo(x,y+15);
+ ctx.lineTo(x+9,y+29);
+ ctx.stroke();
+ ctx.fillStyle="white";
+ ctx.font="14px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(label,x,y+53);
+}
+
+function draw(){
+ const a=getValues();
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#091321";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ ctx.strokeStyle="#334155";
+ ctx.setLineDash([5,5]);
+ ctx.beginPath();
+ ctx.moveTo(0,175);
+ ctx.lineTo(900,175);
+ ctx.stroke();
+ ctx.setLineDash([]);
+
+ const sx=Math.max(60,Math.min(840,200+elapsed*a.vs*1.1));
+ const ox=Math.max(60,Math.min(840,720+elapsed*a.vo*1.1));
+
+ waves.forEach(w=>{
+  ctx.beginPath();
+  ctx.strokeStyle="rgba(96,165,250,"+w.opacity+")";
+  ctx.lineWidth=2;
+  ctx.arc(w.x,w.y,w.radius,0,Math.PI*2);
+  ctx.stroke();
+ });
+
+ drawPerson(sx,175,"#f87171","음원");
+ drawPerson(ox,175,"#4ade80","관찰자");
+
+ ctx.fillStyle="#94a3b8";
+ ctx.font="12px Arial";
+ ctx.textAlign="left";
+ ctx.fillText("파동 전파 시각화 모형",15,325);
+}
+
+function animate(now){
+ if(!running)return;
+ const dt=Math.min((now-last)/1000||0,0.05);
+ last=now;
+ const a=getValues();
+
+ if(a.v-a.vs<=0){
+  running=false;
+  document.getElementById("status").textContent="속도 조건을 확인해 주세요.";
+  return;
+ }
+
+ const previous=elapsed;
+ elapsed+=dt;
+
+ if(Math.floor(elapsed*8)>Math.floor(previous*8)){
+  const sx=Math.max(60,Math.min(840,200+elapsed*a.vs*1.1));
+  waves.push({x:sx,y:175,radius:1,opacity:1});
+ }
+
+ waves.forEach(w=>{
+  w.radius+=a.v*1.1*dt;
+  w.opacity=Math.max(0,1-w.radius/550);
+ });
+
+ waves=waves.filter(w=>w.radius<550);
+ draw();
+ requestAnimationFrame(animate);
+}
+
+document.getElementById("start").onclick=()=>{
+ if(running)return;
+ running=true;
+ last=performance.now();
+ document.getElementById("status").textContent="시뮬레이션 실행 중";
+ requestAnimationFrame(animate);
+};
+
+document.getElementById("pause").onclick=()=>{
+ running=false;
+ document.getElementById("status").textContent="일시정지";
+};
+
+document.getElementById("reset").onclick=()=>{
+ running=false;
+ elapsed=0;
+ waves=[];
+ draw();
+ document.getElementById("status").textContent="초기화 완료";
+};
+
+document.getElementById("save").onclick=()=>{
+ const c=calculate();
+ if(!c)return;
+ count++;
+ const row=document.createElement("tr");
+ [count,c.vs+" m/s",c.vo+" m/s",c.observed.toFixed(1)+" Hz"].forEach(value=>{
+  const cell=document.createElement("td");
+  cell.textContent=value;
+  row.appendChild(cell);
+ });
+ document.getElementById("history").appendChild(row);
+};
+
+document.getElementById("clear").onclick=()=>{
+ document.getElementById("history").innerHTML="";
+ count=0;
+};
+
+update();
+draw();
+</script>
+</body>
+</html>
