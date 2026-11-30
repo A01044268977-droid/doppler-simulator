@@ -26,7 +26,7 @@ footer{text-align:center;color:#91a4bd;font-size:12px;padding:0 16px 25px}
 .orbit-art{width:min(70vw,280px);aspect-ratio:1;border:2px dashed #6ea8ff;border-radius:50%;margin:24px auto;position:relative;animation:spin 8s linear infinite}.orbit-art:before{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fb7185;box-shadow:0 0 24px #fb7185;left:calc(50% - 10px);top:-10px}.orbit-art:after{content:'관찰자';position:absolute;right:-35px;top:calc(50% - 12px);color:#4ade80;font-size:13px;animation:spin 8s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 38px #60a5fa}}
 </style></head><body>
-<div class="splash" id="splash"><div class="splash-inner"><div style="font-size:13px;letter-spacing:5px;color:#9bcaff">PHYSICS SIMULATION</div><h1>도플러 효과 실험실</h1><p>움직임을 관찰하고, 소리를 직접 실험하세요.</p><div class="orbit-art"></div><button class="start-game" id="enter" type="button" onclick="startLab()">실험 시작하기 ▶</button><div class="loading-scene" id="loadingScene"><div class="runner-track"><div class="runner-bar" id="runnerBar"></div><span class="runner" id="runner">🏃</span></div><div class="loading-label" id="loadingLabel">실험실로 이동 중... 0%</div></div></div></div>
+<div class="splash" id="splash"><div class="splash-inner"><div style="font-size:13px;letter-spacing:5px;color:#9bcaff">PHYSICS SIMULATION</div><h1>도플러 효과 실험실</h1><p>움직임을 관찰하고, 소리를 직접 실험하세요.</p><div class="orbit-art"></div><a class="start-game" href="home.html">실험 시작하기 ▶</a><p style="font-size:12px;margin-top:16px">버튼을 누르면 실험실 메인 화면으로 이동합니다.</p></div></div>
 <header><h1>도플러 효과 실험실</h1><p>파동과 소리의 변화를 직접 실험하고 확인해 보세요.</p></header>
 <main>
 <section class="intro"><h2>도플러 효과란?</h2><div class="notice">음원과 관찰자 사이에 상대적인 운동이 있을 때 관찰되는 소리의 주파수가 달라지는 현상입니다. 서로 가까워지면 더 높은 음으로, 멀어지면 더 낮은 음으로 들립니다.</div>
@@ -39,35 +39,4 @@ footer{text-align:center;color:#91a4bd;font-size:12px;padding:0 16px 25px}
 <section class="tile"><div><div class="symbol">🔊</div><h2>③ 소리 실험실</h2><p>원래 주파수와 도플러 효과가 적용된 주파수를 소리로 비교합니다.</p></div><a class="button" href="sound.html">소리 실험 열기 →</a></section>
 <section class="tile"><div><div class="symbol">🧮</div><h2>④ 계산 실험실</h2><p>음원과 관찰자의 속도를 조절해 관찰 주파수를 계산합니다.</p></div><a class="button" href="calc.html">계산 실험 열기 →</a></section>
 </div></main><footer>도플러 효과 학습용 웹 실험실</footer>
-<script>
-function startLab(){
-  var splash=document.getElementById('splash');
-  var enter=document.getElementById('enter');
-  var loading=document.getElementById('loadingScene');
-  var bar=document.getElementById('runnerBar');
-  var runner=document.getElementById('runner');
-  var label=document.getElementById('loadingLabel');
-  if(!splash || splash.classList.contains('hide')) return;
-  if(enter){enter.disabled=true;enter.style.display='none';}
-  if(loading) loading.classList.add('active');
-  splash.classList.add('loading');
-  var progress=0;
-  if(bar) bar.style.width='0%';
-  if(runner) runner.style.left='0%';
-  if(label) label.textContent='캐릭터가 실험실로 이동 중... 0%';
-  var timer=window.setInterval(function(){
-    progress=Math.min(100,progress+4);
-    if(bar) bar.style.width=progress+'%';
-    if(runner) runner.style.left=progress+'%';
-    if(label) label.textContent=progress<100?'캐릭터가 실험실로 이동 중... '+progress+'%':'로딩 완료! 실험실 입장';
-    if(progress>=100){
-      window.clearInterval(timer);
-      window.setTimeout(function(){
-        splash.classList.add('hide');
-      },250);
-    }
-  },70);
-}
-</script>
-
 </body></html>
