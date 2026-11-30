@@ -93,7 +93,15 @@ footer{text-align:center;color:#91a4bd;font-size:12px;padding:0 16px 25px}
     label.textContent='LOADING '+progress+'%';
     if(progress>=100){
       clearInterval(timer);
-      setTimeout(function(){splash.className='splash ready';},250);
+      var params=new URLSearchParams(window.location.search);
+      var destination=params.get("go");
+      var allowed={"wave.html":1,"mic.html":1,"sound.html":1,"calc.html":1,"home.html":1};
+      if(destination && allowed[destination]){
+        label.textContent="LOADING COMPLETE";
+        setTimeout(function(){window.location.replace(destination+"?v=5");},450);
+      }else{
+        setTimeout(function(){splash.className='splash ready';},250);
+      }
     }
   },90);
 })();
