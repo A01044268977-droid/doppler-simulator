@@ -7,5 +7,11 @@ function stopSound(message='소리를 정지했습니다.'){generation++;playing
 function tick(){if(!playing||!osc||!audio)return;let elapsed=(performance.now()-started)/1000,g=geometry(elapsed);osc.frequency.setTargetAtTime(Math.max(40,Math.min(1800,g.freq)),audio.currentTime,.035);draw();raf=requestAnimationFrame(tick)}
 async function startSound(mode){stopSound('새 소리를 준비하고 있습니다.');const myGeneration=generation;try{let AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('이 브라우저는 Web Audio를 지원하지 않습니다.');let a=new AC();audio=a;await a.resume();if(myGeneration!==generation){await a.close();return}let o=a.createOscillator(),g=a.createGain();osc=o;gain=g;o.type='sine';o.frequency.value=mode==='base'?vals().f:geometry(0).freq;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();if(mode==='base'){$('status').textContent='원래 주파수 '+vals().f+' Hz 재생 중입니다. 정지를 누르면 멈춥니다.'}else{playing=true;started=performance.now();$('status').textContent='원운동에 따른 주파수 변화 소리 재생 중입니다.';raf=requestAnimationFrame(tick)}}catch(e){stopSound('소리 재생 실패: '+e.message)}}
 $('baseBtn').onclick=()=>startSound('base');$('orbitBtn').onclick=()=>startSound('orbit');$('stopBtn').onclick=()=>stopSound();
-['freq','speed','radius'].forEach(id=>$(id).addEventListener('input',()=>{if(!playing)draw()}));window.addEventListener('pagehide',()=>stopSound('페이지 종료'));draw();
+['freq','speed','radius'].forEach(id=>$(id).addEventListener('input',()=>{
+ if(!playing && id==='freq' && osc && audio && audio.state==='running') osc.frequency.setTargetAtTime(vals().f,audio.currentTime,.03);
+ draw();
+}));
+window.addEventListener('pagehide',()=>stopSound('페이지 종료'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound('페이지가 비활성화되어 소리를 정지했습니다.')});
+draw();
 </script></body></html>
